@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0c10">
+<title>InstaCheck — Follow-back report</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#101217;--panel2:#151820;--line:#272b35;--text:#eceef4;--muted:#969baa;--accent:#aaa0d8;--accent-soft:#aaa0d81b;--green:#79c9a5;--red:#d99aa6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#22232e 0%,#101116 42%,#090a0d 78%);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.shell{width:min(1080px,calc(100% - 36px));margin:auto;padding:24px 0 44px}
+header{height:54px;display:flex;align-items:center;justify-content:space-between;margin-bottom:46px}
+.brand{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:750;letter-spacing:-.4px}
+.brandmark{width:34px;height:34px;border:1px solid #626575;border-radius:11px;display:grid;place-items:center;color:#d7d8e2;font-size:19px}
+.ghost{border:1px solid var(--line);background:#111319;color:#c9cbd5;border-radius:99px;padding:8px 15px;font-size:12px}
+.hero{display:flex;align-items:center;gap:30px;margin:0 auto 34px;max-width:830px}
+.hero-icon{width:125px;height:125px;flex:none;border-radius:34px;border:1px solid #343744;background:linear-gradient(145deg,#1a1c25,#0d0f14);display:grid;place-items:center;color:#b4acd9;box-shadow:inset 0 1px #ffffff0b,0 20px 55px #0005}
+.hero-icon svg{width:61px;height:61px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#aaa0d8;font-weight:700}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-1.8px;margin:8px 0 11px;font-weight:720}
+h1 span{color:#b9b2dc}
+.subtitle{color:var(--muted);margin:0;font-size:15px}
+.panel{background:linear-gradient(145deg,#15171eeb,#0f1116f5);border:1px solid #303440;border-radius:22px;box-shadow:0 20px 70px #0003,inset 0 1px #ffffff08}
+.upload{padding:28px 30px 22px;text-align:center}
+.upload h2{font-size:19px;margin:8px 0 4px}
+.upload p{color:var(--muted);margin:0 0 20px;font-size:13px}
+.upload-symbol{color:#b4acd9;width:35px;height:35px;margin:auto}
+.drop{min-height:116px;border:1px dashed #555968;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:17px;padding:18px;transition:.2s;background:#0b0d1208}
+.drop.drag{border-color:#c0b6ee;background:var(--accent-soft)}
+.file-icon{width:44px;height:44px;border-radius:13px;background:#252735;color:#c5bee9;display:grid;place-items:center}
+.file-icon svg{width:23px}
+.drop-copy{text-align:left;color:#d9dbe4}
+.drop-copy small{display:block;color:var(--muted);margin-top:3px}
+.primary{border:1px solid #77718f;background:linear-gradient(135deg,#343543,#242630);color:#f5f4fb;border-radius:12px;padding:10px 17px;font-weight:650;box-shadow:inset 0 1px #ffffff16}
+.primary:hover,.ghost:hover{border-color:#aaa0d8}
+input[type=file]{display:none}
+.privacy{margin:14px 0 0;color:#9ba99f;font-size:12px;display:flex;justify-content:center;align-items:center;gap:7px}
+.privacy svg{color:var(--green)}
+.status{margin:14px auto 0;color:#c8c5d7;font-size:13px;min-height:20px}
+.status.error{color:#e5a0aa}.status.success{color:var(--green)}
+.results{display:grid;grid-template-columns: minmax(270px,.88fr) minmax(0,1.12fr);gap:18px;margin-top:20px}
+.summary,.people{padding:20px}
+.section-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin:0 0 16px}
+.section-title svg{color:#b6aedc}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:#171a22;border:1px solid #292e3a;border-radius:15px;padding:15px;text-align:center}
+.stat strong{display:block;font-size:28px;line-height:1.2;letter-spacing:-.7px}
+.stat span{font-size:12px;color:var(--muted)}
+.stat-icon{display:block;color:#aaa0d8;margin-bottom:7px;font-size:17px}
+.notback{margin-top:11px;border:1px solid #55516b;background:linear-gradient(120deg,#1c1b25,#15161d);border-radius:15px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notback span{font-size:12px;color:var(--muted)}
+.notback strong{display:block;font-size:31px;line-height:1.15}
+.notback .count-icon{font-size:27px;color:#b7afd9}
+.export{width:100%;margin-top:12px;padding:12px;border:1px solid #5a566e;background:#242530;color:#eeeefa;border-radius:12px;font-weight:650}
+.export:disabled{opacity:.42;cursor:not-allowed}
+.tip{margin-top:10px;padding:10px 12px;border-radius:11px;background:#171920;color:var(--muted);font-size:11px}
+.people{min-height:350px;display:flex;flex-direction:column}
+.toolbar{display:flex;gap:9px;margin-bottom:12px}
+.searchwrap{flex:1;position:relative}
+.searchwrap svg{position:absolute;left:12px;top:12px;color:#858b9b;width:17px}
+.search{width:100%;background:#0d0f14;border:1px solid #2c303b;border-radius:12px;padding:10px 12px 10px 37px;color:var(--text);outline:none}
+.search:focus,select:focus{border-color:#8e86b5}
+select{background:#0d0f14;border:1px solid #2c303b;border-radius:12px;padding:10px;color:#dfe1e9;outline:none}
+.list-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:0 3px 8px;border-bottom:1px solid #292d37}
+.user-list{overflow:auto;max-height:390px}
+.user{display:flex;align-items:center;gap:11px;padding:11px 3px;border-bottom:1px solid #242832}
+.avatar{width:34px;height:34px;border-radius:50%;background:#292d38;color:#c6c8d2;display:grid;place-items:center;flex:none}
+.username{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.pill{font-size:10px;color:#c5bde5;border:1px solid #625d78;border-radius:99px;padding:4px 8px;white-space:nowrap}
+.empty{padding:34px 10px;text-align:center;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+footer{text-align:center;color:#707584;font-size:11px;margin-top:30px}
+footer span{color:#aaa0d8}
+dialog{max-width:480px;width:calc(100% - 32px);background:#151820;color:var(--text);border:1px solid #383d4b;border-radius:18px;padding:24px;box-shadow:0 25px 90px #000b}
+dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
+dialog h3{margin:0 0 9px}dialog p,dialog li{color:#b4b8c4;font-size:13px}
+.dialog-actions{display:flex;justify-content:flex-end;margin-top:18px}
+@media(max-width:720px){.shell{width:min(100% - 24px,560px);padding-top:15px}header{margin-bottom:30px}.hero{gap:16px;margin-bottom:24px}.hero-icon{width:74px;height:74px;border-radius:22px}.hero-icon svg{width:39px;height:39px}h1{font-size:clamp(27px,7vw,38px);letter-spacing:-1.2px}.subtitle{font-size:13px}.upload{padding:22px 15px 18px}.drop{flex-direction:column;gap:10px}.drop-copy{text-align:center}.results{grid-template-columns:1fr}.people{min-height:300px}.user-list{max-height:330px}}
+@media(max-width:390px){.hero-icon{display:none}.toolbar{flex-wrap:wrap}.searchwrap{min-width:100%}.toolbar select{width:100%}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="brandmark" aria-hidden="true">◎</div>InstaCheck</div>
+  <button class="ghost" id="aboutBtn">About&nbsp; ⓘ</button>
+</header>
+
+<section class="hero">
+  <div class="hero-icon" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="9" y="9" width="46" height="46" rx="14"/><circle cx="32" cy="32" r="11"/><circle cx="46" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+  </div>
+  <div>
+    <div class="kicker">A quieter way to check</div>
+    <h1>Instagram<br><span>Unfollowers Checker</span></h1>
+    <p class="subtitle">See which accounts don't follow you back.</p>
+  </div>
+</section>
+
+<section class="panel upload" aria-labelledby="uploadTitle">
+  <svg class="upload-symbol" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 27H8a6 6 0 0 1-.5-12A10 10 0 0 1 27 12a7 7 0 0 1 3 13.5H28"/><path d="M20 33V19m-6 6 6-6 6 6"/></svg>
+  <h2 id="uploadTitle">Your data, your device</h2>
+  <p>Choose the ZIP file you downloaded from Instagram.</p>
+  <div class="drop" id="dropZone">
+    <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2h6.5A1.5 1.5 0 0 1 20 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 10h16"/></svg></div>
+    <div class="drop-copy"><strong id="fileLabel">Drop your Instagram .zip file here</strong><small>or choose a file from your device</small></div>
+    <button class="primary" id="chooseBtn">Choose ZIP file</button>
+    <input type="file" id="fileInput" accept=".zip,application/zip">
+  </div>
+  <div class="privacy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.7 7.5 9.5 4.3-1.8 7.5-5 7.5-9.5V6z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>Files are processed in your browser and aren't sent to our server.</div>
+  <div class="status" id="status" role="status" aria-live="polite">For best results, request your Instagram download in JSON format.</div>
+</section>
+
+<section class="results hidden" id="results">
+  <div class="panel summary">
+    <h2 class="section-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V11h4v8zm6 0V5h4v14zm6 0v-9h4v9z"/></svg>Your report</h2>
+    <div class="stats">
+      <div class="stat"><span class="stat-icon">↗</span><strong id="followingCount">0</strong><span>Following</span></div>
+      <div class="stat"><span class="stat-icon">♡</span><strong id="followersCount">0</strong><span>Followers</span></div>
+    </div>
+    <div class="notback"><div><span>Not following you back</span><strong id="notBackCount">0</strong></div><div class="count-icon">◎</div></div>
+    <button class="export" id="exportBtn" disabled>↓ &nbsp; Export usernames (.txt)</button>
+    <div class="tip">Tip: Search for a username or filter the list on the right.</div>
+  </div>
+  <div class="panel people">
+    <div class="toolbar">
+      <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input class="search" id="searchInput" type="search" placeholder="Search username…" aria-label="Search username"></div>
+      <select id="filterSelect" aria-label="Filter results"><option value="all">All results</option><option value="notback">Not following back</option></select>
+    </div>
+    <div class="list-head"><span>ACCOUNT</span><span id="listCount">0 accounts</span></div>
+    <div class="user-list" id="userList"><div class="empty">Upload your Instagram ZIP to see your report.</div></div>
+  </div>
+</section>
+<footer>Made for your privacy <span>·</span> No Instagram password required</footer>
+</div>
+
+<dialog id="aboutDialog">
+  <h3>About InstaCheck</h3>
+  <p>InstaCheck compares the followers and following lists in your own Instagram data export. It does not log in to Instagram or access private accounts.</p>
+  <ul><li>Your ZIP is read locally in this browser tab.</li><li>No file or username list is uploaded to a server by this page.</li><li>Use an Instagram export that includes “Followers and following”, preferably in JSON format.</li></ul>
+  <p>For extra privacy, use this page on a device you trust and close the tab when finished.</p>
+  <div class="dialog-actions"><button class="primary" id="closeAbout">Got it</button></div>
+</dialog>
+
+<!-- JSZip is used only to read the ZIP locally in your browser. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const input = $('fileInput'), drop = $('dropZone'), status = $('status');
+  let notFollowingBack = [];
+
+  $('chooseBtn').addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { if (input.files[0]) processZip(input.files[0]); });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault(); drop.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file) processZip(file);
+  });
+
+  $('aboutBtn').addEventListener('click', () => $('aboutDialog').showModal());
+  $('closeAbout').addEventListener('click', () => $('aboutDialog').close());
+  $('searchInput').addEventListener('input', renderList);
+  $('filterSelect').addEventListener('change', renderList);
+  $('exportBtn').addEventListener('click', exportResults);
+
+  function setStatus(message, type='') {
+    status.textContent = message;
+    status.className = 'status' + (type ? ' ' + type : '');
+  }
+  function cleanUsername(value) {
+    if (typeof value !== 'string') return '';
+    let s = value.trim();
+    if (!s) return '';
+    if (s.startsWith('@')) s = s.slice(1);
+    try {
+      if (/^https?:\/\//i.test(s)) {
+        const u = new URL(s);
+        s = u.pathname.split('/').filter(Boolean)[0] || '';
+      }
+    } catch (_) {}
+    s = s.replace(/^@/, '').replace(/\/$/, '');
+    if (!/^[a-zA-Z0-9._]{1,30}$/.test(s)) return '';
+    return s;
+  }
+  function collectUsernames(data) {
+    const found = [];
+    const visit = node => {
+      if (!node) return;
+      if (Array.isArray(node)) { node.forEach(visit); return; }
+      if (typeof node !== 'object') return;
+      if (Array.isArray(node.string_list_data)) {
+        for (const item of node.string_list_data) {
+          const name = cleanUsername(item && (item.value || item.href));
+          if (name) found.push(name);
+        }
+      }
+      if (typeof node.username === 'string') {
+        const name = cleanUsername(node.username);
+        if (name) found.push(name);
+      }
+      for (const [key, value] of Object.entries(node)) {
+        if (key !== 'string_list_data') visit(value);
+      }
+    };
+    visit(data);
+    return [...new Set(found.map(x => x.toLowerCase()))];
+  }
+  function parseJson(text) {
+    try { return JSON.parse(text); } catch (_) { return null; }
+  }
+  function findDataFiles(zip) {
+    const files = Object.keys(zip.files).filter(name => !zip.files[name].dir);
+    const followerFiles = files.filter(name => /(^|\/)followers(?:_\d+)?\.(json|html)$/i.test(name));
+    const followingFiles = files.filter(name => /(^|\/)following\.(json|html)$/i.test(name));
+    return {followerFiles, followingFiles};
+  }
+  async function readUserFile(zip, filename) {
+    const raw = await zip.file(filename).async('string');
+    if (/\.json$/i.test(filename)) {
+      const data = parseJson(raw);
+      return data ? collectUsernames(data) : [];
+    }
+    // Basic HTML export support: extract Instagram profile links from anchor tags.
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    const names = [];
+    doc.querySelectorAll('a[href]').forEach(a => {
+      const name = cleanUsername(a.getAttribute('href'));
+      if (name) names.push(name.toLowerCase());
+    });
+    return [...new Set(names)];
+  }
+  async function processZip(file) {
+    if (!/\.zip$/i.test(file.name)) { setStatus('Please choose the Instagram .zip download file.', 'error'); return; }
+    if (typeof JSZip === 'undefined') { setStatus('The ZIP reader could not load. Check your internet connection and refresh the page.', 'error'); return; }
+    $('fileLabel').textContent = file.name;
+    setStatus('Reading your ZIP locally…');
+    $('results').classList.add('hidden');
+    $('exportBtn').disabled = true;
+    try {
+      const zip = await JSZip.loadAsync(file);
+      const {followerFiles, followingFiles} = findDataFiles(zip);
+      if (!followerFiles.length || !followingFiles.length) {
+        throw new Error('Could not find both followers and following files. In Instagram, download “Followers and following” information, preferably in JSON format.');
+      }
+      let followers = [];
+      for (const name of followerFiles) followers.push(...await readUserFile(zip, name));
+      const following = [];
+      for (const name of followingFiles) following.push(...await readUserFile(zip, name));
+      followers = [...new Set(followers)];
+      const followingUnique = [...new Set(following)];
+      if (!followers.length && !followingUnique.length) throw new Error('The lists were found, but no usernames could be read. Try downloading the data in JSON format.');
+      const followerSet = new Set(followers);
+      notFollowingBack = followingUnique.filter(name => !followerSet.has(name)).sort((a,b) => a.localeCompare(b));
+      $('followingCount').textContent = followingUnique.length.toLocaleString();
+      $('followersCount').textContent = followers.length.toLocaleString();
+      $('notBackCount').textContent = notFollowingBack.length.toLocaleString();
+      $('results').classList.remove('hidden');
+      $('exportBtn').disabled = notFollowingBack.length === 0;
+      renderList();
+      setStatus(`Analysis complete. Compared ${followingUnique.length.toLocaleString()} following accounts with ${followers.length.toLocaleString()} followers.`, 'success');
+    } catch (err) {
+      notFollowingBack = [];
+      setStatus(err.message || 'Something went wrong while reading this ZIP file.', 'error');
+    }
+  }
+  function renderList() {
+    const query = $('searchInput').value.trim().replace(/^@/, '').toLowerCase();
+    const filter = $('filterSelect').value;
+    const matches = notFollowingBack.filter(name => (!query || name.includes(query)) && (filter === 'all' || filter === 'notback'));
+    $('listCount').textContent = `${matches.length.toLocaleString()} account${matches.length === 1 ? '' : 's'}`;
+    const list = $('userList');
+    list.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = notFollowingBack.length ? 'No usernames match your search.' : 'No non-followers found in this export.';
+      list.appendChild(empty);
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const name of matches) {
+      const row = document.createElement('div'); row.className = 'user';
+      const avatar = document.createElement('div'); avatar.className = 'avatar'; avatar.textContent = '◎';
+      const username = document.createElement('div'); username.className = 'username'; username.textContent = '@' + name;
+      const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = 'Not following back';
+      row.append(avatar, username, pill); frag.appendChild(row);
+    }
+    list.appendChild(frag);
+  }
+  function exportResults() {
+    if (!notFollowingBack.length) return;
+    const content = 'Instagram accounts not following you back\n' + '='.repeat(42) + '\n\n' + notFollowingBack.map(n => '@' + n).join('\n') + '\n';
+    const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'instacheck-not-following-back.txt';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+})();
+</script>
+</body>
+</html>
